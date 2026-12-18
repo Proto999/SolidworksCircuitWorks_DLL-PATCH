@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>cwIDFUDT</AssemblyName>
     <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
@@ -14,13 +14,13 @@
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="cwUDTDEF">
-      <HintPath>G:\SW 2018\SOLIDWORKS\CircuitWorksFull\cwUDTDEF.dll</HintPath>
+      <HintPath>$(CircuitWorksFullDir)\cwUDTDEF.dll</HintPath>
     </Reference>
     <Reference Include="cwOPTDEF">
-      <HintPath>G:\SW 2018\SOLIDWORKS\CircuitWorksFull\cwOPTDEF.dll</HintPath>
+      <HintPath>$(CircuitWorksFullDir)\cwOPTDEF.dll</HintPath>
     </Reference>
     <Reference Include="cwLanguage">
-      <HintPath>G:\SW 2018\SOLIDWORKS\CircuitWorksFull\cwLanguage.dll</HintPath>
+      <HintPath>$(CircuitWorksFullDir)\cwLanguage.dll</HintPath>
     </Reference>
   </ItemGroup>
 </Project>
