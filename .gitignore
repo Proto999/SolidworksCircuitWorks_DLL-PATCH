@@ -9,6 +9,12 @@ dist/
 *.orig
 *.patched
 
+# Keep reference binaries for SW 2018 SP5 (26.5.0.66) audit
+!binaries/
+!binaries/**
+!binaries/**/*.orig
+!binaries/**/*.patched
+
 # Test / ECAD files (never commit proprietary or test board data)
 *.emn
 *.emp

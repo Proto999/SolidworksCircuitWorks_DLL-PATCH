@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>cwIDFUDT</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net46</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>11.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup />
+  <ItemGroup />
+  <ItemGroup>
+    <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="cwUDTDEF">
+      <HintPath>G:\SW 2018\SOLIDWORKS\CircuitWorksFull\cwUDTDEF.dll</HintPath>
+    </Reference>
+    <Reference Include="cwOPTDEF">
+      <HintPath>G:\SW 2018\SOLIDWORKS\CircuitWorksFull\cwOPTDEF.dll</HintPath>
+    </Reference>
+    <Reference Include="cwLanguage">
+      <HintPath>G:\SW 2018\SOLIDWORKS\CircuitWorksFull\cwLanguage.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

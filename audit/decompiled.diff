@@ -1,0 +1,189 @@
+diff --git a/audit/decompiled_orig/cwIDFUDT/clsIDFUDT.cs b/audit/decompiled_patched/cwIDFUDT/clsIDFUDT.cs
+index 43d4cfe..7c4dd35 100644
+--- a/audit/decompiled_orig/cwIDFUDT/clsIDFUDT.cs
++++ b/audit/decompiled_patched/cwIDFUDT/clsIDFUDT.cs
+@@ -72,20 +72,15 @@ public class clsIDFUDT
+ 				if (Operators.CompareString(FileSystem.Dir(BrdNameIn), "", TextCompare: false) == 0)
+ 				{
+ 					AddError(clsImportError.enumCodes.ecNO_BOARD_FILE, clsImportError.enumSeverity.eCRITICAL, 0, "");
+-					goto IL_2a0e;
++					goto IL_29e3;
+ 				}
+ 				if (!GetComponents(ref objRevisions, LibNameIn))
+ 				{
+-					goto IL_2a0e;
++					goto IL_29e3;
+ 				}
+ 				objRevisions.ECADFilePath = NameOnly(BrdNameIn);
+ 				objRevisions.ECADLibraryFilePath = NameOnly(LibNameIn);
+-				StreamReader streamReader = clsOptions.Instance.IDFEncoding switch
+-				{
+-					1 => new StreamReader(BrdNameIn, Encoding.GetEncoding(932), detectEncodingFromByteOrderMarks: false, 1), 
+-					2 => new StreamReader(BrdNameIn, Encoding.GetEncoding(1252), detectEncodingFromByteOrderMarks: false, 1), 
+-					_ => new StreamReader(BrdNameIn), 
+-				};
++				StreamReader streamReader = OpenIdfStreamReader(BrdNameIn, clsOptions.Instance.IDFEncoding);
+ 				using (streamReader)
+ 				{
+ 					double x = default(double);
+@@ -823,7 +818,7 @@ public class clsIDFUDT
+ 								case 0:
+ 									AddError(clsImportError.enumCodes.ecBAD_BOARDLINE, clsImportError.enumSeverity.eCRITICAL, num2, array[0]);
+ 									streamReader.Close();
+-									goto end_IL_00f2;
++									goto end_IL_00b8;
+ 								case 1:
+ 								{
+ 									string text3;
+@@ -1062,20 +1057,14 @@ public class clsIDFUDT
+ 							continue;
+ 						}
+ 						streamReader.Close();
+-						goto IL_2611;
++						goto IL_25e6;
+ 						continue;
+-						end_IL_00f2:
++						end_IL_00b8:
+ 						break;
+ 					}
+ 				}
+ 				goto end_IL_0047;
+-				IL_2a0e:
+-				if (objRevisions.objECAD.nBoards == 0)
+-				{
+-					AddError(clsImportError.enumCodes.ecNO_BOARDOUTLINE, clsImportError.enumSeverity.eCRITICAL, 0, "");
+-				}
+-				goto end_IL_0047;
+-				IL_2611:
++				IL_25e6:
+ 				Hashtable hashtable = new Hashtable();
+ 				int num11 = objRevisions.objECAD.Boards[0].nComponents - 1;
+ 				for (int j = 0; j <= num11; j++)
+@@ -1151,7 +1140,12 @@ public class clsIDFUDT
+ 						}
+ 					}
+ 				}
+-				goto IL_2a0e;
++				goto IL_29e3;
++				IL_29e3:
++				if (objRevisions.objECAD.nBoards == 0)
++				{
++					AddError(clsImportError.enumCodes.ecNO_BOARDOUTLINE, clsImportError.enumSeverity.eCRITICAL, 0, "");
++				}
+ 				end_IL_0047:;
+ 			}
+ 			catch (Exception ex)
+@@ -1206,12 +1200,7 @@ public class clsIDFUDT
+ 				num2 = 0;
+ 				if (File.Exists(LibraryFilePath))
+ 				{
+-					StreamReader streamReader = clsOptions.Instance.IDFEncoding switch
+-					{
+-						1 => new StreamReader(LibraryFilePath, Encoding.GetEncoding(932), detectEncodingFromByteOrderMarks: false, 1), 
+-						2 => new StreamReader(LibraryFilePath, Encoding.GetEncoding(1252), detectEncodingFromByteOrderMarks: false, 1), 
+-						_ => new StreamReader(LibraryFilePath), 
+-					};
++					StreamReader streamReader = OpenIdfStreamReader(LibraryFilePath, clsOptions.Instance.IDFEncoding);
+ 					using (streamReader)
+ 					{
+ 						string text2;
+@@ -1551,4 +1540,99 @@ public class clsIDFUDT
+ 		}
+ 		return result;
+ 	}
++
++	private static StreamReader OpenIdfStreamReader(string filePath, byte idfEncoding)
++	{
++		switch (idfEncoding)
++		{
++		case 1:
++			return new StreamReader(filePath, Encoding.GetEncoding(932), detectEncodingFromByteOrderMarks: false, 1);
++		case 2:
++			return new StreamReader(filePath, Encoding.GetEncoding(1252), detectEncodingFromByteOrderMarks: false, 1);
++		case 3:
++			return new StreamReader(filePath, Encoding.GetEncoding(1251), detectEncodingFromByteOrderMarks: false);
++		case 4:
++			return new StreamReader(filePath, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), detectEncodingFromByteOrderMarks: true);
++		case 5:
++			return new StreamReader(filePath, Encoding.Unicode, detectEncodingFromByteOrderMarks: true);
++		default:
++			try
++			{
++				byte[] array = File.ReadAllBytes(filePath);
++				int num = array.Length;
++				if (num >= 3 && array[0] == 239 && array[1] == 187 && array[2] == 191)
++				{
++					return new StreamReader(filePath, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
++				}
++				if (num >= 4 && array[0] == byte.MaxValue && array[1] == 254 && array[2] == 0 && array[3] == 0)
++				{
++					return new StreamReader(filePath, Encoding.UTF32, detectEncodingFromByteOrderMarks: true);
++				}
++				if (num >= 4 && array[0] == 0 && array[1] == 0 && array[2] == 254 && array[3] == byte.MaxValue)
++				{
++					return new StreamReader(filePath, new UTF32Encoding(bigEndian: true, byteOrderMark: true), detectEncodingFromByteOrderMarks: true);
++				}
++				if (num >= 2 && array[0] == byte.MaxValue && array[1] == 254)
++				{
++					return new StreamReader(filePath, Encoding.Unicode, detectEncodingFromByteOrderMarks: true);
++				}
++				if (num >= 2 && array[0] == 254 && array[1] == byte.MaxValue)
++				{
++					return new StreamReader(filePath, Encoding.BigEndianUnicode, detectEncodingFromByteOrderMarks: true);
++				}
++				if (num >= 4 && num % 2 == 0)
++				{
++					int num2 = ((num < 4096) ? num : 4096);
++					int num3 = 0;
++					int num4 = 0;
++					for (int i = 0; i < num2; i += 2)
++					{
++						if (array[i] == 0)
++						{
++							num3++;
++						}
++						if (array[i + 1] == 0)
++						{
++							num4++;
++						}
++					}
++					if (num4 > 0 && num3 == 0)
++					{
++						return new StreamReader(filePath, Encoding.Unicode, detectEncodingFromByteOrderMarks: false);
++					}
++					if (num3 > 0 && num4 == 0)
++					{
++						return new StreamReader(filePath, Encoding.BigEndianUnicode, detectEncodingFromByteOrderMarks: false);
++					}
++				}
++				bool flag = false;
++				for (int j = 0; j < num; j++)
++				{
++					if (array[j] >= 128)
++					{
++						flag = true;
++						break;
++					}
++				}
++				if (!flag)
++				{
++					return new StreamReader(filePath, Encoding.UTF8, detectEncodingFromByteOrderMarks: false);
++				}
++				try
++				{
++					UTF8Encoding uTF8Encoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
++					uTF8Encoding.GetString(array);
++					return new StreamReader(filePath, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), detectEncodingFromByteOrderMarks: false);
++				}
++				catch (DecoderFallbackException)
++				{
++					return new StreamReader(filePath, Encoding.GetEncoding(1251), detectEncodingFromByteOrderMarks: false);
++				}
++			}
++			catch
++			{
++				return new StreamReader(filePath);
++			}
++		}
++	}
+ }
