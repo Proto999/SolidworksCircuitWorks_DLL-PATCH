@@ -1,0 +1,23 @@
+# Build outputs & local artifacts
+bin/
+obj/
+out/
+dist/
+*.dll
+*.exe
+*.pdb
+*.orig
+*.patched
+
+# Test / ECAD files (never commit proprietary or test board data)
+*.emn
+*.emp
+*.id4
+*.xml
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
